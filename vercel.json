@@ -2,9 +2,6 @@
   "functions": {
     "api/**/*.js": {
       "maxDuration": 10
-    },
-    "api/github/webhook.js": {
-      "maxDuration": 30
     }
   },
   "headers": [

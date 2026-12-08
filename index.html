@@ -590,9 +590,9 @@
             </div>
           </div>
           <div class="github-repos" id="github-repos"><p class="github-loading">Φόρτωση δημόσιων repositories…</p></div>
-          <div class="github-activity-head"><h3>Recent public activity</h3><span>GitHub Events API</span></div>
+          <div class="github-activity-head"><h3>Recent public activity</h3><span>Neon Realtime WebSocket</span></div>
           <div class="github-activity" id="github-activity"><p class="github-loading">Φόρτωση πρόσφατης δραστηριότητας…</p></div>
-          <p class="github-note" id="github-note"><span class="github-api-status">API: connecting…</span> · Browser poll 30s · GitHub cache: adaptive · <span id="github-updated">—</span> · <a href="/api/docs" target="_blank" rel="noopener noreferrer">API docs</a></p>
+          <p class="github-note" id="github-note"><span class="github-api-status">API: connecting…</span> · GitHub API sync + Neon WebSocket events · <span id="github-updated">—</span> · <a href="/api/v1/docs" target="_blank" rel="noopener noreferrer">API v1 docs</a></p>
         </div>
       </section>
 
@@ -829,7 +829,7 @@
         githubBusy = true;
         if (githubRefreshButton) githubRefreshButton.disabled = true;
         try {
-          const endpoint = force ? '/api/github/overview?fresh=1' : '/api/github/overview';
+          const endpoint = force ? '/api/v1/github/overview?fresh=1' : '/api/v1/github/overview';
           const response = await fetch(endpoint, {
             method: 'GET',
             headers: { Accept: 'application/json' },
@@ -919,6 +919,147 @@
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') loadGitHub();
       });
+
+      // Projects from the private admin CMS. Static cards remain as a fallback until the first published project exists.
+      const renderPortfolioProjects = (projects) => {
+        if (!Array.isArray(projects) || projects.length === 0) return;
+        const grid = document.querySelector('#work .projects-grid');
+        if (!grid) return;
+        const cards = projects.slice(0, 12).map((project, index) => {
+          const card = document.createElement('article');
+          card.className = 'project-card' + (project.featured ? ' featured' : '') + ' reveal';
+          const top = document.createElement('div');
+          top.className = 'project-top';
+          const number = document.createElement('span');
+          number.className = 'project-index';
+          number.textContent = 'PROJECT / ' + String(index + 1).padStart(3, '0');
+          top.append(number);
+          if (project.url || project.repository_url) {
+            const link = document.createElement('a');
+            link.className = 'project-link';
+            link.href = project.url || project.repository_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = '↗';
+            link.setAttribute('aria-label', 'Open ' + project.name);
+            top.append(link);
+          }
+          const status = document.createElement('span');
+          status.className = 'project-status';
+          status.textContent = project.featured ? 'Featured project' : 'Published project';
+          const title = document.createElement('h3');
+          title.textContent = project.name;
+          const description = document.createElement('p');
+          description.textContent = project.description || 'Project details will be added soon.';
+          card.append(top, status, title, description);
+          const links = document.createElement('div');
+          links.className = 'chips';
+          if (project.repository_url) {
+            const chip = document.createElement('a');
+            chip.className = 'chip';
+            chip.href = project.repository_url;
+            chip.target = '_blank';
+            chip.rel = 'noopener noreferrer';
+            chip.textContent = 'Source code ↗';
+            links.append(chip);
+          }
+          if (project.url) {
+            const chip = document.createElement('a');
+            chip.className = 'chip';
+            chip.href = project.url;
+            chip.target = '_blank';
+            chip.rel = 'noopener noreferrer';
+            chip.textContent = 'Visit project ↗';
+            links.append(chip);
+          }
+          if (links.childElementCount) card.append(links);
+          return card;
+        });
+        grid.replaceChildren(...cards);
+      };
+
+      const loadPortfolioProjects = async () => {
+        try {
+          const response = await fetch('/api/v1/projects?limit=12', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+          if (!response.ok) return;
+          const payload = await response.json();
+          renderPortfolioProjects(payload.data || []);
+        } catch (error) {
+          console.warn('Portfolio projects unavailable:', error);
+        }
+      };
+      loadPortfolioProjects();
+
+      // Neon Realtime delivers database changes over a WebSocket; sealed queries are renewed before expiry.
+      const startNeonRealtime = async () => {
+        let client;
+        let eventsSubscription;
+        let projectsSubscription;
+        let currentSeal;
+        let renewalTimer;
+        try {
+          const response = await fetch('/api/v1/live', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+          if (!response.ok) throw new Error('Realtime API returned ' + response.status);
+          currentSeal = await response.json();
+          if (!currentSeal.success || !currentSeal.events || !currentSeal.projects) throw new Error('Invalid realtime response');
+
+          const { createRealtimeClient } = await import('https://esm.sh/@neon/realtime@0.2.3/client');
+          client = createRealtimeClient({ url: currentSeal.url });
+          eventsSubscription = client.subscribe(currentSeal.events);
+          projectsSubscription = client.subscribe(currentSeal.projects);
+
+          eventsSubscription.onChange(snapshot => {
+            const rows = Array.isArray(snapshot.data) ? snapshot.data : [];
+            if (!rows.length) return; // Keep GitHub REST activity as a fallback until the first webhook is delivered.
+            const events = rows.map(row => ({
+              type: row.event_type,
+              summary: row.summary,
+              repository: row.repo_full_name,
+              repositoryUrl: row.html_url,
+              createdAt: row.received_at,
+              branch: typeof row.ref === 'string' ? row.ref.replace(/^refs\/heads\//, '') : ''
+            }));
+            renderGitHubActivity(events);
+          });
+          projectsSubscription.onChange(snapshot => renderPortfolioProjects(snapshot.data || []));
+
+          const scheduleRenewal = () => {
+            clearTimeout(renewalTimer);
+            const expiry = Math.min(currentSeal.events.expiresAt, currentSeal.projects.expiresAt);
+            renewalTimer = window.setTimeout(renew, Math.max(1000, expiry - Date.now() - 10000));
+          };
+          const renew = async () => {
+            try {
+              const nextResponse = await fetch('/api/v1/live', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+              if (!nextResponse.ok) throw new Error('Could not renew live query');
+              const nextSeal = await nextResponse.json();
+              await Promise.all([
+                eventsSubscription.renew(nextSeal.events),
+                projectsSubscription.renew(nextSeal.projects)
+              ]);
+              currentSeal = nextSeal;
+              scheduleRenewal();
+            } catch (error) {
+              renewalTimer = window.setTimeout(renew, 1500);
+            }
+          };
+          scheduleRenewal();
+
+          const statusLabel = githubStatus.querySelector('.github-api-status');
+          if (statusLabel) statusLabel.textContent = 'API online · Neon WebSocket live';
+          window.addEventListener('beforeunload', () => {
+            clearTimeout(renewalTimer);
+            eventsSubscription.unsubscribe();
+            projectsSubscription.unsubscribe();
+            client.close();
+          }, { once: true });
+        } catch (error) {
+          console.warn('Neon Realtime unavailable:', error);
+          const statusLabel = githubStatus.querySelector('.github-api-status');
+          if (statusLabel) statusLabel.textContent = 'GitHub API online · WebSocket reconnect unavailable';
+        }
+      };
+      startNeonRealtime();
 
       // Interactive terminal
       const techList = ['C#', 'C++', 'Python', 'JavaScript', 'Node.js', '.NET', 'Windows', 'Linux', 'Web Security', 'Reverse Engineering', 'JWT', 'HMAC', 'Anti-Replay', 'Git', 'GitHub'];

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#070914">
+  <title>sreuou / Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#070914;--panel:#10172a;--line:rgba(185,202,255,.15);--text:#f1f4ff;--muted:#9aa6c4;--blue:#8297ff;--cyan:#62efd3;--red:#ff7f94}
+    *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 82% 0,rgba(86,107,255,.12),transparent 36rem),var(--bg);color:var(--text);font:15px/1.6 "DM Sans",sans-serif}
+    a{color:var(--cyan)}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{width:min(1180px,calc(100% - 36px));margin:0 auto}
+    header{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:rgba(7,9,20,.88);backdrop-filter:blur(16px)}
+    .top{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font:700 1.2rem "Space Grotesk";letter-spacing:-.05em}.brand span{color:var(--cyan)}.muted{color:var(--muted)}
+    main{padding:42px 0 80px}.eyebrow{color:var(--cyan);font:500 .75rem "DM Mono";letter-spacing:.13em;text-transform:uppercase}h1,h2,h3{font-family:"Space Grotesk";margin:0 0 12px}h1{font-size:clamp(2rem,4vw,3rem);letter-spacing:-.06em}h2{font-size:1.35rem}
+    .panel{border:1px solid var(--line);border-radius:18px;background:rgba(16,23,42,.88);padding:22px;box-shadow:0 18px 70px rgba(0,0,0,.2)}.login-wrap{max-width:440px;margin:6vh auto}
+    form{display:grid;gap:12px}.field{display:grid;gap:6px}.field label{font-size:.84rem;color:var(--muted)}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--text);background:#080e1c}textarea{min-height:92px;resize:vertical}
+    .button{border:1px solid rgba(130,151,255,.32);border-radius:10px;padding:10px 15px;color:var(--text);background:rgba(130,151,255,.12);font-weight:700}.button.primary{border:0;color:#061019;background:linear-gradient(105deg,var(--blue),var(--cyan))}.button.danger{border-color:rgba(255,127,148,.4);color:#ffc1cc;background:rgba(255,127,148,.08)}.button:disabled{opacity:.5;cursor:wait}
+    .notice{min-height:24px;color:var(--muted);font-size:.9rem}.notice.error{color:var(--red)}.notice.success{color:var(--cyan)}
+    [hidden]{display:none!important}.dashboard-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 24px}.stat{padding:18px;border:1px solid var(--line);border-radius:14px;background:rgba(16,23,42,.72)}.stat small{display:block;color:var(--muted);font-size:.78rem}.stat strong{display:block;margin-top:8px;font:700 1.9rem "Space Grotesk"}
+    .columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:18px;align-items:start}.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+    .project-list,.event-list,.route-list{display:grid;gap:10px}.project,.event,.route{padding:13px;border:1px solid var(--line);border-radius:12px;background:rgba(7,12,25,.5)}.project-top{display:flex;align-items:start;justify-content:space-between;gap:12px}.project p,.event p{margin:5px 0;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}.meta{color:var(--muted);font: .72rem "DM Mono"}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.actions .button{padding:7px 10px;font-size:.78rem}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}.check{display:flex;align-items:center;gap:9px;color:var(--muted)}.check input{width:auto}.stack{display:grid;gap:18px}
+    .live{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font:.75rem "DM Mono"}.live i{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan)}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.columns{grid-template-columns:1fr}}@media(max-width:520px){.shell{width:min(100% - 24px,1180px)}.panel{padding:16px}.form-grid{grid-template-columns:1fr}.wide{grid-column:auto}.dashboard-head{align-items:start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header><div class="shell top"><div class="brand">sreuou <span>/ admin</span></div><div class="live"><i></i><span id="live-status">Private workspace</span></div></div></header>
+  <main class="shell">
+    <section id="login-view" class="login-wrap panel">
+      <p class="eyebrow">Restricted area</p><h1>Admin sign in.</h1><p class="muted">Σύνδεση στη διαχείριση του portfolio. Η συνεδρία έχει διάρκεια έως 8 ώρες.</p>
+      <form id="login-form"><div class="field"><label for="password">Admin password</label><input id="password" type="password" autocomplete="current-password" required minlength="16"></div><button class="button primary" type="submit">Sign in</button><p class="notice" id="login-notice" role="status"></p></form>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="dashboard-head"><div><p class="eyebrow">Control centre / v1</p><h1>Portfolio overview.</h1><p class="muted">Διαχείριση projects και παρακολούθηση backend λειτουργίας.</p></div><button class="button" id="logout" type="button">Sign out</button></div>
+      <div class="grid" id="stats">
+        <div class="stat"><small>Projects</small><strong>—</strong></div><div class="stat"><small>GitHub events</small><strong>—</strong></div><div class="stat"><small>API requests / 24h</small><strong>—</strong></div><div class="stat"><small>Avg response</small><strong>—</strong></div>
+      </div>
+      <div class="columns">
+        <div class="stack">
+          <section class="panel"><div class="section-title"><h2>Projects</h2><button class="button" id="reload-projects" type="button">Refresh</button></div><div id="project-list" class="project-list"><p class="muted">Loading projects…</p></div></section>
+          <section class="panel"><h2>Add a project</h2><p class="muted">Τα ενεργά projects εμφανίζονται αυτόματα στο δημόσιο portfolio.</p>
+            <form id="project-form">
+              <div class="form-grid">
+                <div class="field"><label for="p-name">Name</label><input id="p-name" name="name" required maxlength="100"></div>
+                <div class="field"><label for="p-slug">Slug</label><input id="p-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxlength="100"></div>
+                <div class="field wide"><label for="p-description">Description</label><textarea id="p-description" name="description" maxlength="2000"></textarea></div>
+                <div class="field"><label for="p-url">Project URL</label><input id="p-url" name="url" type="url" placeholder="https://…"></div>
+                <div class="field"><label for="p-repo">Repository URL</label><input id="p-repo" name="repository_url" type="url" placeholder="https://github.com/…"></div>
+                <div class="field"><label for="p-status">Status</label><select id="p-status" name="status"><option value="active">Published</option><option value="draft">Draft</option><option value="archived">Archived</option></select></div>
+                <div class="field"><label for="p-order">Sort order</label><input id="p-order" name="sort_order" type="number" min="0" max="100000" value="100"></div>
+                <label class="check wide"><input id="p-featured" name="featured" type="checkbox"> Featured project</label>
+              </div>
+              <button class="button primary" type="submit">Create project</button><p class="notice" id="project-notice" role="status"></p>
+            </form>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="panel"><h2>Recent GitHub webhooks</h2><div id="event-list" class="event-list"><p class="muted">Waiting for events…</p></div></section>
+          <section class="panel"><h2>API health / 24h</h2><div id="route-list" class="route-list"><p class="muted">Loading metrics…</p></div><p class="notice" id="dashboard-notice" role="status"></p></section>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const loginView = $('login-view');
+      const dashboard = $('dashboard');
+      let realtimeClient = null;
+      let eventSub = null;
+      let projectSub = null;
+      let renewalTimer = null;
+
+      const notify = (id, message, kind) => {
+        const node = $(id);
+        node.textContent = message || '';
+        node.className = 'notice' + (kind ? ' ' + kind : '');
+      };
+      const api = async (path, options = {}) => {
+        const response = await fetch(path, {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          ...options,
+          headers: { Accept: 'application/json', ...(options.headers || {}) }
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || 'Request failed (' + response.status + ')');
+        return payload;
+      };
+      const when = (value) => {
+        const date = new Date(value);
+        return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+      };
+      const showLogin = () => { loginView.hidden = false; dashboard.hidden = true; };
+      const showDashboard = () => { loginView.hidden = true; dashboard.hidden = false; };
+
+      function renderStats(cards) {
+        const values = [
+          ['Projects', cards.projects + ' total · ' + cards.activeProjects + ' live'],
+          ['GitHub events', cards.githubEvents],
+          ['API requests / 24h', cards.requests24h],
+          ['Avg response', cards.averageResponseMs + ' ms']
+        ];
+        $('stats').replaceChildren(...values.map(([label, value]) => {
+          const card = document.createElement('div'); card.className = 'stat';
+          const small = document.createElement('small'); small.textContent = label;
+          const strong = document.createElement('strong'); strong.textContent = value;
+          card.append(small, strong); return card;
+        }));
+      }
+      function renderProjects(projects) {
+        const list = $('project-list');
+        if (!projects.length) { list.innerHTML = '<p class="muted">No projects yet. Add the first one below.</p>'; return; }
+        list.replaceChildren(...projects.map(project => {
+          const card = document.createElement('article'); card.className = 'project';
+          const top = document.createElement('div'); top.className = 'project-top';
+          const title = document.createElement('strong'); title.textContent = project.name;
+          const status = document.createElement('span'); status.className = 'meta'; status.textContent = project.status.toUpperCase();
+          top.append(title, status);
+          const desc = document.createElement('p'); desc.textContent = project.description || 'No description';
+          const meta = document.createElement('div'); meta.className = 'meta'; meta.textContent = '/' + project.slug + ' · order ' + project.sort_order + (project.featured ? ' · featured' : '');
+          const actions = document.createElement('div'); actions.className = 'actions';
+          const toggle = document.createElement('button'); toggle.className = 'button'; toggle.type = 'button';
+          toggle.textContent = project.status === 'active' ? 'Unpublish' : 'Publish';
+          toggle.addEventListener('click', async () => {
+            try { await api('/api/admin/projects', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id:project.id,status:project.status==='active'?'draft':'active'}) }); await loadProjects(); await loadOverview(); }
+            catch (error) { notify('dashboard-notice', error.message, 'error'); }
+          });
+          const archive = document.createElement('button'); archive.className = 'button danger'; archive.type = 'button'; archive.textContent = 'Archive';
+          archive.addEventListener('click', async () => {
+            if (!confirm('Archive ' + project.name + '?')) return;
+            try { await api('/api/admin/projects', {method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:project.id})}); await loadProjects(); await loadOverview(); }
+            catch (error) { notify('dashboard-notice', error.message, 'error'); }
+          });
+          actions.append(toggle, archive);
+          card.append(top, desc, meta, actions);
+          if (project.url) { const link=document.createElement('a'); link.href=project.url; link.target='_blank'; link.rel='noopener noreferrer'; link.textContent='Open project ↗'; card.append(link); }
+          return card;
+        }));
+      }
+      function renderEvents(events) {
+        const list = $('event-list');
+        if (!events.length) { list.innerHTML = '<p class="muted">No webhook deliveries received yet.</p>'; return; }
+        list.replaceChildren(...events.slice(0,10).map(event => {
+          const card=document.createElement('article'); card.className='event';
+          const title=document.createElement('strong'); title.textContent=event.summary || event.event_type || 'GitHub event';
+          const detail=document.createElement('p'); detail.textContent=event.repo_full_name || 'sreuou';
+          const meta=document.createElement('div'); meta.className='meta'; meta.textContent=when(event.received_at);
+          card.append(title,detail,meta); return card;
+        }));
+      }
+      function renderRoutes(routes) {
+        const list=$('route-list');
+        if (!routes.length) { list.innerHTML='<p class="muted">No API metrics collected yet.</p>'; return; }
+        list.replaceChildren(...routes.map(route=>{
+          const item=document.createElement('div'); item.className='route';
+          const name=document.createElement('strong'); name.textContent=route.route;
+          const meta=document.createElement('div'); meta.className='meta'; meta.textContent=route.requests+' req · '+route.avg_ms+' ms avg · '+route.errors+' errors';
+          item.append(name,meta); return item;
+        }));
+      }
+      async function loadProjects() {
+        const data=await api('/api/admin/projects');
+        renderProjects(data.data || []);
+      }
+      async function loadOverview() {
+        const data=await api('/api/admin/overview');
+        renderStats(data.cards);
+        renderEvents(data.recentEvents || []);
+        renderRoutes(data.routes || []);
+      }
+      async function loadDashboard() {
+        try {
+          await Promise.all([loadProjects(),loadOverview()]);
+          notify('dashboard-notice','Backend connected.','success');
+        } catch (error) {
+          if (error.message.includes('Authentication')) showLogin();
+          else notify('dashboard-notice',error.message,'error');
+        }
+      }
+      async function stopRealtime() {
+        clearTimeout(renewalTimer);
+        if (eventSub) eventSub.unsubscribe();
+        if (projectSub) projectSub.unsubscribe();
+        if (realtimeClient) realtimeClient.close();
+        eventSub=null; projectSub=null; realtimeClient=null;
+      }
+      async function startRealtime() {
+        try {
+          const init=await api('/api/admin/live');
+          const {createRealtimeClient}=await import('https://esm.sh/@neon/realtime@0.2.3/client');
+          realtimeClient=createRealtimeClient({url:init.url});
+          eventSub=realtimeClient.subscribe(init.events);
+          projectSub=realtimeClient.subscribe(init.projects);
+          eventSub.onChange(snapshot=>renderEvents(snapshot.data || []));
+          projectSub.onChange(snapshot=>renderProjects(snapshot.data || []));
+          $('live-status').textContent='Neon WebSocket connected';
+          const schedule=()=>{
+            clearTimeout(renewalTimer);
+            const nextExpiry=Math.min(init.events.expiresAt,init.projects.expiresAt);
+            renewalTimer=setTimeout(renew,Math.max(1000,nextExpiry-Date.now()-10000));
+          };
+          const renew=async()=>{
+            try {
+              const next=await api('/api/admin/live');
+              await Promise.all([eventSub.renew(next.events),projectSub.renew(next.projects)]);
+              init.events=next.events; init.projects=next.projects; schedule();
+            } catch (error) {
+              $('live-status').textContent='Realtime reconnecting';
+              renewalTimer=setTimeout(renew,1500);
+            }
+          };
+          schedule();
+          eventSub.onStateChange(state=>{if(state.status==='error')$('live-status').textContent='Realtime reconnecting';});
+          window.addEventListener('beforeunload',stopRealtime,{once:true});
+        } catch (error) {
+          $('live-status').textContent='Live updates unavailable';
+          console.warn('Admin realtime unavailable:',error);
+        }
+      }
+
+      $('login-form').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=event.currentTarget.querySelector('button');
+        button.disabled=true; notify('login-notice','Signing in…');
+        try {
+          await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('password').value})});
+          $('password').value=''; showDashboard(); await loadDashboard(); await startRealtime();
+        } catch (error) { notify('login-notice',error.message,'error'); }
+        finally { button.disabled=false; }
+      });
+      $('logout').addEventListener('click',async()=>{
+        await stopRealtime();
+        try { await api('/api/admin/session',{method:'POST'}); } catch {}
+        showLogin(); $('live-status').textContent='Private workspace';
+      });
+      $('reload-projects').addEventListener('click',()=>loadProjects().catch(error=>notify('dashboard-notice',error.message,'error')));
+      $('project-form').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]'); button.disabled=true;
+        const data={
+          name:$('p-name').value.trim(),slug:$('p-slug').value.trim(),description:$('p-description').value.trim(),
+          url:$('p-url').value.trim() || null,repository_url:$('p-repo').value.trim() || null,
+          status:$('p-status').value,sort_order:Number($('p-order').value),featured:$('p-featured').checked
+        };
+        try {
+          await api('/api/admin/projects',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+          form.reset(); $('p-order').value='100'; notify('project-notice','Project created.','success');
+          await Promise.all([loadProjects(),loadOverview()]);
+        } catch (error) { notify('project-notice',error.message,'error'); }
+        finally { button.disabled=false; }
+      });
+      api('/api/admin/session').then(async state=>{
+        if (!state.authenticated) return;
+        showDashboard(); await loadDashboard(); await startRealtime();
+      }).catch(showLogin);
+    })();
+  </script>
+</body>
+</html>

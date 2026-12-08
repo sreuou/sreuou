@@ -1,13 +1,23 @@
 {
-  "name": "sreuou-portfolio-backend",
-  "version": "1.0.0",
+  "name": "sreuou-portfolio-platform",
+  "version": "2.0.0",
   "private": true,
-  "description": "Serverless GitHub API backend for the sreuou portfolio",
-  "engines": { "node": ">=20" },
+  "description": "Portfolio frontend with versioned API, GitHub webhooks, Neon Postgres/Realtime and Upstash Redis",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "vercel dev",
     "test": "node tests/api-smoke.cjs",
+    "test:syntax": "find api lib tests -name '*.js' -o -name '*.cjs' | xargs -n1 node --check",
     "deploy:preview": "vercel",
     "deploy:production": "vercel --prod"
+  },
+  "dependencies": {
+    "@neon/realtime": "^0.2.3",
+    "@upstash/ratelimit": "^2.2.4",
+    "@upstash/redis": "^1.41.1",
+    "@vercel/functions": "^3.12.2",
+    "pg": "^8.23.1"
   }
 }

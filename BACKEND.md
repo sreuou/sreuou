@@ -1,52 +1,67 @@
-# sreuou Portfolio Backend
+# sreuou Portfolio Platform
 
-## Architecture
+## Stack
 
-- Static portfolio: index.html
-- Serverless API: Vercel Functions under api/
-- Data provider: GitHub REST API, public read-only data
-- Runtime: Node.js (the linked Vercel project uses Node.js 22.x)
-- No database or always-on server is needed for the current read-only portfolio features.
+- Static portfolio: `index.html`
+- Private dashboard: `/admin/`
+- Vercel Functions: Node.js 22
+- PostgreSQL: Neon, PostgreSQL 18, EU region (`aws-eu-central-1`)
+- Cache and distributed rate limits: Upstash Redis (`eu-central-1`)
+- Live data: Neon Realtime subscriptions over WebSocket
+- CI: GitHub Actions syntax checks and smoke tests
 
-## API routes
+## API v1
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| GET | /api/health | Backend health |
-| GET | /api/docs | API documentation |
-| GET | /api/github/overview | Profile, public repos, public activity and totals |
-| GET | /api/github/profile | Public profile |
-| GET | /api/github/repositories | Public repositories owned by sreuou |
-| GET | /api/github/activity | Recent public GitHub events |
-| GET | /api/github/commits?repo=REPOSITORY | Latest commits in a public repo owned by sreuou |
+| Method | Route | Description |
+|---|---|---|
+| GET | `/api/v1/docs` | API specification |
+| GET | `/api/v1/github/overview` | Profile, public repos, activity and counts |
+| GET | `/api/v1/github/profile` | Public profile |
+| GET | `/api/v1/github/repositories?page=1&limit=12` | Paginated public repositories |
+| GET | `/api/v1/github/activity?page=1&limit=10` | Paginated public GitHub activity |
+| GET | `/api/v1/github/commits?repo=REPOSITORY&page=1&limit=5` | Commits from a public repository owned by sreuou |
+| GET | `/api/v1/projects?page=1&limit=12` | Published projects |
+| GET | `/api/v1/events?page=1&limit=10` | GitHub webhook events |
+| GET | `/api/v1/live` | Short-lived sealed Realtime queries |
 
-## Live refresh behavior
+Public read endpoints are rate-limited through Upstash. Pagination arguments are validated; malformed values return HTTP 400. Cached GitHub responses are stored in Redis so browser refreshes do not make a new upstream request every time.
 
-The browser requests /api/github/overview on load, polls every 30 seconds while the tab is visible, and has a manual Refresh button.
+## GitHub webhook
 
-The API's shared cache is adaptive:
-- With a server-side GITHUB_TOKEN: 10-second overview cache.
-- Without a token: 180-second overview cache to avoid exhausting GitHub's unauthenticated rate limit.
+Endpoint: `POST /api/github/webhook`
 
-Therefore, the browser checks frequently, but the upstream GitHub data may update only after the cache interval. This is near-real-time polling, not a WebSocket push stream.
+1. In GitHub repository Settings → Webhooks, add this endpoint.
+2. Select JSON content type.
+3. Configure the secret from `GITHUB_WEBHOOK_SECRET` (stored as an encrypted Vercel environment variable).
+4. Subscribe to `Push`, `Pull requests`, `Releases`, `Issues`, `Create`, and `Delete`.
+5. Deliveries are validated using `X-Hub-Signature-256` over the raw body.
+6. Only public, non-fork repositories owned by `GITHUB_OWNER` are retained. The webhook stores a reduced payload, not full commit messages or private repository data.
+7. GitHub delivery IDs are unique in PostgreSQL, making retries idempotent.
 
-## Automatic site deployments
+The webhook route is ready in the application, but a repository webhook must be added from GitHub Settings before real push events begin to arrive.
 
-The Vercel project is already connected to sreuou/sreuou. Vercel's Git integration automatically builds a deployment when changes are pushed to the configured production branch. Other branches create Preview Deployments when Git integration is enabled.
+## Database
 
-The included GitHub Actions workflow runs syntax checks and API smoke tests. It does not contain deployment credentials and does not replace Vercel's native deployment integration.
+Tables:
+- `site_projects`: portfolio projects, with active/draft/archived states.
+- `github_events`: sanitized public webhook activity.
+- `webhook_deliveries`: unique GitHub delivery tracking.
+- `api_metrics`: aggregate API request health (route, status, duration only).
 
-## Optional GitHub token
+No visitor profiling, fingerprinting, or personal browsing history is collected.
 
-Unauthenticated public GitHub requests have a lower rate limit. To enable the short cache window:
+## Admin dashboard
 
-1. Create a GitHub fine-grained token with read-only access only to the public information this backend needs.
-2. Add it as GITHUB_TOKEN in Vercel Project Settings > Environment Variables.
-3. Apply it to Preview and Production.
-4. Redeploy after saving the variable.
+Open `/admin/`. The login is backed by an encrypted Vercel environment password and an HMAC-signed, HttpOnly, Secure, SameSite=Strict cookie. Sessions expire after eight hours. Login requests are rate limited. The API checks the signature on every admin action.
 
-Never put this token in index.html, commit it, or share it in chat.
+The dashboard can create, publish, unpublish and archive projects, view webhook events and see aggregate API metrics. Project changes are reflected in the public page through Neon Realtime.
 
-## Local development
+## Realtime
 
-Run npm install, install the Vercel CLI, then run vercel dev from the project root. Open http://localhost:3000.
+The public page subscribes to published projects and sanitized GitHub events using Neon Realtime. The admin page subscribes to the full project list and recent events after it has authenticated. Sealed queries expire, so the clients renew them before expiration. The browser receives only short-lived sealed query capabilities; the Realtime signing secret remains server-side.
+
+## Deployment and configuration
+
+All application secrets are Vercel Environment Variables, not committed to the repository. The Vercel project remains connected to GitHub. Pushing this feature branch triggers a Preview deployment; merging into the production branch is a separate action.
+
+Use `.env.example` as a variable-name reference. Do not copy real credentials into source files, commits, issues, or chat messages.

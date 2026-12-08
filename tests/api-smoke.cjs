@@ -135,13 +135,13 @@ async function main(){
   assert.equal(v1Res.body.version,'1.0.0');
   assert.ok(v1Res.body.endpoints.some((item)=>item.path==='/api/v1/live'));
 
-  const router=require('../api/[...path]');
+  const router=require('../api/router');
   const routerDocsRes=mockResponse();
-  await router({method:'GET',url:'/api/v1/docs',headers:{},query:{}},routerDocsRes);
+  await router({method:'GET',url:'/api/router?path=v1%2Fdocs',headers:{},query:{path:'v1/docs'}},routerDocsRes);
   assert.equal(routerDocsRes.statusCode,200);
   assert.equal(routerDocsRes.body.version,'1.0.0');
   const notFoundRes=mockResponse();
-  await router({method:'GET',url:'/api/not-a-route',headers:{},query:{}},notFoundRes);
+  await router({method:'GET',url:'/api/router?path=not-a-route',headers:{},query:{path:'not-a-route'}},notFoundRes);
   assert.equal(notFoundRes.statusCode,404);
 
   const adminSession=require('../routes/admin/session');

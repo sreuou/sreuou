@@ -62,7 +62,20 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ success: false, error: 'Invalid request path.' });
   }
 
-  const routeName = pathname.replace(/^\/api\/?/, '').replace(/\/+$/, '');
+  // The rewrite in vercel.json sends every /api/:path* request to this
+  // single file-based Function and passes the original path as the query path.
+  const queryPath = req.query && req.query.path;
+  const rawRoute = Array.isArray(queryPath) ? queryPath.join('/') :
+    (typeof queryPath === 'string' && queryPath.length ? queryPath : pathname.replace(/^\/api\/?/, ''));
+  let routeName;
+  try {
+    routeName = decodeURIComponent(String(rawRoute))
+      .replace(/^\/+/, '')
+      .replace(/^api\//, '')
+      .replace(/\/+$/, '');
+  } catch {
+    return res.status(400).json({ success: false, error: 'Invalid API route encoding.' });
+  }
   const target = routes[routeName];
   if (!target) {
     res.setHeader('Cache-Control', 'no-store');

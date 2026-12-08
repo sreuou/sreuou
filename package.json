@@ -1,0 +1,12 @@
+{
+  "name": "sreuou-portfolio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Serverless GitHub API backend for the sreuou portfolio",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "dev": "vercel dev",
+    "deploy:preview": "vercel",
+    "deploy:production": "vercel --prod"
+  }
+}

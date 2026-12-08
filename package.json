@@ -4,7 +4,7 @@
   "private": true,
   "description": "Portfolio frontend with versioned API, GitHub webhooks, Neon Postgres/Realtime and Upstash Redis",
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   },
   "scripts": {
     "dev": "vercel dev",

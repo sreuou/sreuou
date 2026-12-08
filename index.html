@@ -592,7 +592,7 @@
           <div class="github-repos" id="github-repos"><p class="github-loading">Φόρτωση δημόσιων repositories…</p></div>
           <div class="github-activity-head"><h3>Recent public activity</h3><span>GitHub Events API</span></div>
           <div class="github-activity" id="github-activity"><p class="github-loading">Φόρτωση πρόσφατης δραστηριότητας…</p></div>
-          <p class="github-note" id="github-note"><span class="github-api-status">API: connecting…</span> · Auto refresh ~30s · <span id="github-updated">—</span> · <a href="/api/docs" target="_blank" rel="noopener noreferrer">API docs</a></p>
+          <p class="github-note" id="github-note"><span class="github-api-status">API: connecting…</span> · Browser poll 30s · GitHub cache: adaptive · <span id="github-updated">—</span> · <a href="/api/docs" target="_blank" rel="noopener noreferrer">API docs</a></p>
         </div>
       </section>
 
@@ -884,7 +884,7 @@
           const checkedAt = new Date(snapshot.updatedAt || Date.now());
           $('github-updated').textContent = `Last sync ${checkedAt.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
           const statusLabel = githubStatus.querySelector('.github-api-status');
-          if (statusLabel) statusLabel.textContent = `API online · ${snapshot.rateLimit?.authenticated ? 'authenticated' : 'public'}`;
+          if (statusLabel) statusLabel.textContent = `API online · cache ${snapshot.rateLimit?.authenticated ? '~10s' : 'up to 3m'}`;
           githubHasData = true;
         } catch (error) {
           console.warn('GitHub backend unavailable:', error);

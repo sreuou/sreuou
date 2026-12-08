@@ -1,0 +1,1125 @@
+<!doctype html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070914">
+  <meta name="description" content="sreuou — Software development, cybersecurity research and systems engineering.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="sreuou — Developer Portfolio">
+  <meta property="og:description" content="Software development · Security research · Systems.">
+  <title>sreuou — Developer Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070914;
+      --bg-soft: #0b1020;
+      --panel: rgba(15, 21, 39, .76);
+      --panel-solid: #10172a;
+      --line: rgba(185, 202, 255, .13);
+      --line-strong: rgba(185, 202, 255, .23);
+      --text: #f1f4ff;
+      --muted: #9aa6c4;
+      --blue: #8297ff;
+      --cyan: #62efd3;
+      --purple: #b69aff;
+      --display: "Space Grotesk", system-ui, sans-serif;
+      --body: "DM Sans", system-ui, sans-serif;
+      --mono: "DM Mono", ui-monospace, monospace;
+      --max: 1160px;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 82% 10%, rgba(86, 107, 255, .10), transparent 32rem),
+        radial-gradient(ellipse at 5% 48%, rgba(50, 222, 194, .06), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font: 16px/1.7 var(--body);
+      -webkit-font-smoothing: antialiased;
+    }
+    body::after {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      pointer-events: none;
+      content: "";
+      opacity: .14;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    }
+    a { color: inherit; }
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+    }
+    ::selection { color: #061019; background: var(--cyan); }
+
+    #scene {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: .8;
+    }
+    .ambient {
+      position: fixed;
+      z-index: 0;
+      top: 0;
+      left: 0;
+      width: 440px;
+      height: 440px;
+      margin: -220px 0 0 -220px;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(108, 132, 255, .12), transparent 68%);
+      opacity: .9;
+    }
+    .progress {
+      position: fixed;
+      z-index: 20;
+      inset: 0 auto auto 0;
+      width: 100%;
+      height: 3px;
+      transform: scaleX(0);
+      transform-origin: left;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+    .container { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .site-header {
+      position: sticky;
+      z-index: 15;
+      top: 0;
+      border-bottom: 1px solid transparent;
+      background: rgba(7, 9, 20, .66);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: border-color .25s, background .25s;
+    }
+    .site-header.scrolled { border-color: var(--line); background: rgba(7, 9, 20, .88); }
+    .nav-wrap { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; font: 700 1.28rem var(--display); letter-spacing: -.06em; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid rgba(130, 151, 255, .36);
+      border-radius: 11px;
+      color: var(--cyan);
+      background: linear-gradient(145deg, rgba(130, 151, 255, .2), rgba(98, 239, 211, .08));
+      font: 500 .9rem var(--mono);
+      box-shadow: 0 0 25px rgba(130, 151, 255, .12);
+    }
+    .nav-links { display: flex; align-items: center; gap: 5px; }
+    .nav-links a {
+      position: relative;
+      padding: 9px 12px;
+      border-radius: 9px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .88rem;
+      transition: color .2s, background .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--text); background: rgba(255,255,255,.055); }
+    .nav-links a.active::after {
+      position: absolute;
+      right: 12px;
+      bottom: 3px;
+      left: 12px;
+      height: 2px;
+      border-radius: 2px;
+      content: "";
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+    }
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--text);
+      background: var(--panel);
+      cursor: pointer;
+    }
+    .menu-toggle span, .menu-toggle::before, .menu-toggle::after {
+      display: block;
+      width: 18px;
+      height: 2px;
+      margin: 4px auto;
+      border-radius: 2px;
+      content: "";
+      background: currentColor;
+      transition: transform .2s, opacity .2s;
+    }
+    .menu-toggle[aria-expanded="true"] span { opacity: 0; }
+    .menu-toggle[aria-expanded="true"]::before { transform: translateY(6px) rotate(45deg); }
+    .menu-toggle[aria-expanded="true"]::after { transform: translateY(-6px) rotate(-45deg); }
+
+    main, footer { position: relative; z-index: 1; }
+    section { position: relative; padding-block: 112px; scroll-margin-top: 76px; }
+    .hero { min-height: min(810px, calc(100svh - 76px)); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(300px, .88fr); align-items: center; gap: 64px; padding-block: 88px 112px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--cyan); font: 500 .78rem var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+    .eyebrow::before { width: 22px; height: 1px; content: ""; background: currentColor; }
+    .availability { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--muted); font-size: .78rem; }
+    .availability::before { width: 7px; height: 7px; border-radius: 50%; content: ""; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1, h2, h3 { font-family: var(--display); }
+    h1 { max-width: 760px; margin: 20px 0 22px; font-size: clamp(3.2rem, 7.3vw, 6.7rem); line-height: .99; letter-spacing: -.075em; }
+    .gradient-text { display: inline-block; color: transparent; background: linear-gradient(110deg, #f8faff 5%, var(--blue) 53%, var(--cyan) 100%); background-clip: text; -webkit-background-clip: text; }
+    .hero-copy { max-width: 610px; margin-bottom: 30px; color: var(--muted); font-size: clamp(1.02rem, 1.5vw, 1.18rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+    .button {
+      display: inline-flex;
+      min-height: 49px;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: 12px;
+      color: var(--text);
+      background: rgba(17, 24, 44, .75);
+      text-decoration: none;
+      font-size: .9rem;
+      font-weight: 700;
+      transition: transform .2s, border-color .2s, box-shadow .2s, background .2s;
+    }
+    .button:hover { transform: translateY(-3px); border-color: rgba(130, 151, 255, .62); box-shadow: 0 12px 35px rgba(73, 91, 190, .16); }
+    .button.primary { border-color: transparent; color: #07101a; background: linear-gradient(105deg, var(--blue), var(--cyan)); box-shadow: 0 8px 28px rgba(98, 180, 226, .15); }
+    .button.primary:hover { box-shadow: 0 14px 40px rgba(98, 180, 226, .25); }
+    .button .arrow { font-size: 1.1rem; transition: transform .2s; }
+    .button:hover .arrow { transform: translate(3px, -2px); }
+
+    .hero-visual { position: relative; min-width: 0; }
+    .visual-orbit {
+      position: absolute;
+      inset: 50% auto auto 50%;
+      width: min(480px, 120%);
+      aspect-ratio: 1;
+      border: 1px solid rgba(130, 151, 255, .14);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-18deg);
+      box-shadow: 0 0 90px rgba(77, 95, 220, .10), inset 0 0 70px rgba(77, 95, 220, .05);
+      pointer-events: none;
+    }
+    .visual-orbit::before, .visual-orbit::after { position: absolute; inset: 12%; border: 1px dashed rgba(98, 239, 211, .16); border-radius: 50%; content: ""; }
+    .visual-orbit::after { inset: 25%; border-style: solid; border-color: rgba(130, 151, 255, .12); }
+    .code-window {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line-strong);
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(18, 26, 48, .94), rgba(8, 12, 25, .92));
+      box-shadow: 0 32px 90px rgba(0,0,0,.38), 0 0 55px rgba(93, 112, 235, .10);
+      transform: rotateY(-7deg) rotateX(3deg);
+      backdrop-filter: blur(18px);
+    }
+    .window-bar { display: flex; height: 48px; align-items: center; gap: 7px; padding-inline: 16px; border-bottom: 1px solid var(--line); color: var(--muted); font: .72rem var(--mono); }
+    .window-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff6d75; }
+    .window-dot:nth-child(2) { background: #ffc65d; }
+    .window-dot:nth-child(3) { background: #61df9a; }
+    .window-name { margin-left: 8px; }
+    .code-body { min-height: 295px; padding: 26px 25px 24px; font: .79rem/2 var(--mono); color: #c5cee9; white-space: pre-wrap; }
+    .code-body .comment { color: #657393; }
+    .code-body .keyword { color: #c49aff; }
+    .code-body .string { color: var(--cyan); }
+    .code-body .function { color: #91aaff; }
+    .code-body .line-no { display: inline-block; width: 23px; color: #4b5877; user-select: none; }
+    .visual-label { position: absolute; right: -18px; bottom: -27px; padding: 11px 15px; border: 1px solid var(--line); border-radius: 12px; color: var(--cyan); background: rgba(10, 15, 30, .88); font: .7rem var(--mono); box-shadow: 0 14px 35px rgba(0,0,0,.25); }
+
+    .ticker { overflow: hidden; border-block: 1px solid var(--line); background: rgba(255,255,255,.012); }
+    .ticker-track { display: flex; width: max-content; gap: 34px; padding-block: 17px; color: transparent; font: 700 clamp(1.3rem, 3vw, 2rem) var(--display); letter-spacing: .06em; -webkit-text-stroke: 1px rgba(130, 151, 255, .52); animation: ticker 34s linear infinite; }
+    .ticker-track span::after { margin-left: 34px; color: var(--cyan); content: "✳"; -webkit-text-stroke: 0; }
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    .section-head { max-width: 690px; margin-bottom: 38px; }
+    .section-kicker { margin-bottom: 12px; color: var(--cyan); font: 500 .75rem var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    h2 { margin-bottom: 16px; font-size: clamp(2.25rem, 4.5vw, 3.65rem); line-height: 1.08; letter-spacing: -.055em; }
+    .section-desc { max-width: 600px; margin-bottom: 0; color: var(--muted); font-size: 1.02rem; }
+    .stack-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; }
+    .stack-group { min-height: 185px; padding: 22px; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(145deg, rgba(17, 24, 44, .75), rgba(10, 14, 28, .52)); transition: transform .25s, border-color .25s; }
+    .stack-group:hover { transform: translateY(-5px); border-color: rgba(130, 151, 255, .4); }
+    .stack-icon { display: grid; width: 38px; height: 38px; margin-bottom: 17px; place-items: center; border: 1px solid var(--line); border-radius: 11px; color: var(--cyan); background: rgba(98,239,211,.07); font: 1rem var(--mono); }
+    .stack-group h3 { margin-bottom: 12px; font-size: 1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip { display: inline-flex; align-items: center; padding: 5px 9px; border: 1px solid rgba(185,202,255,.12); border-radius: 7px; color: #b8c2df; background: rgba(255,255,255,.025); font: .68rem var(--mono); }
+
+    .build-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .build-card, .project-card, .step-card, .about-card, .contact-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(150deg, rgba(17, 24, 44, .82), rgba(10, 14, 27, .7));
+      box-shadow: 0 18px 55px rgba(0,0,0,.12);
+    }
+    .build-card { min-height: 225px; padding: 27px; }
+    .build-card::before, .project-card::before, .about-card::before, .contact-card::before {
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      content: "";
+      background: radial-gradient(circle, rgba(130,151,255,.13), transparent 70%);
+      pointer-events: none;
+    }
+    .card-symbol { display: inline-flex; width: 46px; height: 46px; align-items: center; justify-content: center; margin-bottom: 24px; border: 1px solid rgba(130,151,255,.22); border-radius: 14px; color: var(--cyan); background: rgba(130,151,255,.08); font: 1rem var(--mono); }
+    .build-card h3, .project-card h3 { margin-bottom: 9px; font-size: 1.2rem; }
+    .build-card p, .project-card p { margin-bottom: 0; color: var(--muted); font-size: .9rem; }
+
+    .projects-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .project-card { display: flex; min-height: 300px; flex-direction: column; padding: 27px; transition: transform .25s, border-color .25s, box-shadow .25s; }
+    .project-card:hover { transform: translateY(-6px); border-color: rgba(130,151,255,.42); box-shadow: 0 24px 60px rgba(0,0,0,.2); }
+    .project-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 24px; }
+    .project-index { color: #7181ae; font: .75rem var(--mono); }
+    .project-link { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 50%; color: var(--cyan); text-decoration: none; transition: background .2s, transform .2s; }
+    .project-link:hover { transform: rotate(45deg); background: rgba(98,239,211,.1); }
+    .project-card p { max-width: 490px; }
+    .project-card .chips { margin-top: auto; padding-top: 24px; }
+    .project-card.featured { background: radial-gradient(ellipse at 100% 0%, rgba(76, 110, 255, .14), transparent 52%), linear-gradient(145deg, rgba(17, 24, 44, .9), rgba(10, 14, 27, .78)); }
+    .project-card .project-status { display: inline-flex; width: fit-content; margin-bottom: 12px; padding: 4px 8px; border: 1px solid rgba(98,239,211,.2); border-radius: 6px; color: var(--cyan); font: .65rem var(--mono); }
+    .github-panel { padding: clamp(22px, 4vw, 36px); border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(17,24,44,.92), rgba(9,14,28,.82)); box-shadow: 0 24px 70px rgba(0,0,0,.18); }
+    .github-profile { display: grid; grid-template-columns: 84px minmax(0,1fr) auto; align-items: center; gap: 20px; padding-bottom: 25px; border-bottom: 1px solid var(--line); }
+    .github-avatar { width: 84px; height: 84px; border-radius: 22px; border: 1px solid var(--line-strong); object-fit: cover; background: var(--panel-solid); }
+    .github-handle { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 700 1.2rem var(--display); }
+    .github-live { display: inline-flex; align-items: center; gap: 6px; color: var(--cyan); font: .68rem var(--mono); }
+    .github-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .github-identity p { margin: 7px 0 12px; color: var(--muted); font-size: .88rem; }
+    .github-stats { display: flex; flex-wrap: wrap; gap: 8px; }
+    .github-stat { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; color: #dce5ff; font: .72rem var(--mono); }
+    .github-repos-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 22px 0 12px; }
+    .github-repos-head h3 { margin: 0; font: 600 1rem var(--display); }
+    .github-repos-head span, .github-note { color: var(--muted); font: .7rem var(--mono); }
+    .github-repos { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .github-repo { display: flex; flex-direction: column; min-height: 132px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.025); text-decoration: none; transition: border-color .2s, transform .2s, background .2s; }
+    .github-repo:hover { border-color: rgba(98,239,211,.4); transform: translateY(-2px); background: rgba(98,239,211,.035); }
+    .github-repo strong { overflow-wrap: anywhere; color: var(--text); font: 600 .92rem var(--display); }
+    .github-repo p { margin: 8px 0 14px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .github-repo small { margin-top: auto; color: #9eaccb; font: .65rem var(--mono); }
+    .github-loading { color: var(--muted); font-size: .85rem; }
+    .github-note { margin: 16px 0 0; }
+    .github-refresh-row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .github-refresh-btn { min-height: 36px; padding: 0 12px; border-radius: 9px; cursor: pointer; font: 600 .72rem var(--mono); }
+    .github-refresh-btn:disabled { opacity: .55; cursor: wait; }
+    .github-activity-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 24px 0 12px; }
+    .github-activity-head h3 { margin: 0; font: 600 1rem var(--display); }
+    .github-activity-head span { color: var(--muted); font: .68rem var(--mono); }
+    .github-activity { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .github-activity-item { display: flex; flex-direction: column; gap: 7px; min-width: 0; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.022); }
+    .github-activity-item strong { color: var(--text); font: 600 .82rem var(--display); }
+    .github-activity-item a { color: var(--cyan); font: .72rem var(--mono); text-decoration: none; overflow-wrap: anywhere; }
+    .github-activity-item small { color: var(--muted); font: .65rem var(--mono); }
+    .github-api-status { display: inline-flex; align-items: center; gap: 7px; }
+    .github-api-status::before { width: 7px; height: 7px; border-radius: 50%; content: ""; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+
+    .process-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; counter-reset: step; }
+    .step-card { min-height: 190px; padding: 23px; counter-increment: step; }
+    .step-card::before { display: block; margin-bottom: 25px; color: var(--blue); content: "0" counter(step); font: 500 .8rem var(--mono); }
+    .step-card h3 { margin-bottom: 8px; font-size: 1.03rem; }
+    .step-card p { margin-bottom: 0; color: var(--muted); font-size: .85rem; }
+
+    .terminal-section { display: grid; grid-template-columns: .8fr 1.2fr; align-items: center; gap: 54px; }
+    .terminal-section .section-head { margin: 0; }
+    .terminal-window { overflow: hidden; border: 1px solid var(--line-strong); border-radius: 18px; background: rgba(8, 12, 25, .94); box-shadow: 0 26px 75px rgba(0,0,0,.28); }
+    .terminal-window .window-bar { height: 44px; }
+    .terminal-body { padding: 18px 20px 20px; font: .78rem/1.8 var(--mono); }
+    .terminal-output { min-height: 154px; max-height: 220px; overflow: auto; color: #aab6d3; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .terminal-output .command-line { color: var(--cyan); }
+    .terminal-form { display: flex; align-items: center; gap: 10px; margin-top: 12px; color: var(--cyan); }
+    .terminal-form label { flex: 0 0 auto; }
+    .terminal-form input { width: 100%; min-width: 0; padding: 8px 0; border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0; outline: 0; color: var(--text); background: transparent; font: inherit; }
+    .terminal-form input:focus { border-color: var(--cyan); }
+    .terminal-commands { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 15px; }
+    .terminal-commands button { padding: 5px 9px; border: 1px solid var(--line); border-radius: 7px; color: #bbc7e6; background: rgba(130,151,255,.07); font: .68rem var(--mono); cursor: pointer; transition: border-color .2s, color .2s; }
+    .terminal-commands button:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .about-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 17px; }
+    .about-card { min-height: 280px; padding: 32px; }
+    .about-card p { position: relative; max-width: 620px; margin-bottom: 0; color: var(--muted); }
+    .about-points { display: grid; gap: 14px; margin-top: 8px; }
+    .about-point { display: flex; align-items: flex-start; gap: 12px; color: #c2cce4; font-size: .91rem; }
+    .about-point::before { flex: 0 0 auto; width: 7px; height: 7px; margin-top: 9px; border-radius: 2px; content: ""; background: var(--cyan); box-shadow: 0 0 12px rgba(98,239,211,.55); transform: rotate(45deg); }
+
+    .contact-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 28px; padding: clamp(28px, 5vw, 54px); }
+    .contact-card h2 { max-width: 590px; margin-bottom: 12px; }
+    .contact-card p { max-width: 600px; margin-bottom: 0; color: var(--muted); }
+    .contact-actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
+    .contact-placeholder { margin-top: 15px; color: #72809f; font: .68rem/1.7 var(--mono); }
+    .contact-placeholder[hidden] { display: none; }
+    footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 28px 42px; border-top: 1px solid var(--line); color: #75819f; font-size: .78rem; }
+    footer a { color: #aeb9d5; text-decoration: none; }
+    footer a:hover { color: var(--cyan); }
+    .footer-brand { font: 700 1rem var(--display); letter-spacing: -.05em; }
+    #motion-toggle { position: fixed; z-index: 18; right: 16px; bottom: 16px; min-height: 42px; padding: 0 13px; border: 1px solid var(--line-strong); border-radius: 11px; color: #d7def4; background: rgba(12, 17, 33, .9); font-size: .72rem; cursor: pointer; backdrop-filter: blur(12px); }
+
+    .reveal { opacity: 0; transform: translateY(22px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.8,.2,1); }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    @media (hover: hover) and (pointer: fine) {
+      .build-card, .stack-group, .step-card { transition: transform .25s, border-color .25s; }
+    }
+    @media (max-width: 950px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(270px, .8fr); gap: 34px; }
+      .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .process-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .terminal-section { grid-template-columns: 1fr; gap: 30px; }
+    }
+    @media (max-width: 720px) {
+      .container { width: min(var(--max), calc(100% - 36px)); }
+      .nav-wrap { min-height: 68px; }
+      .menu-toggle { display: block; }
+      .nav-links {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 18px;
+        left: 18px;
+        display: none;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 3px;
+        padding: 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 15px;
+        background: rgba(9, 13, 27, .97);
+        box-shadow: 0 20px 45px rgba(0,0,0,.35);
+      }
+      .nav-links.open { display: flex; }
+      .nav-links a { padding: 12px; }
+      .nav-links a.active::after { display: none; }
+      section { padding-block: 82px; }
+      .hero { min-height: auto; grid-template-columns: 1fr; gap: 58px; padding-block: 76px 88px; }
+      h1 { max-width: 650px; font-size: clamp(3.35rem, 15vw, 5.6rem); }
+      .hero-visual { width: min(100%, 520px); margin-inline: auto; }
+      .code-window { transform: none; }
+      .code-body { min-height: 260px; padding: 20px; font-size: .72rem; }
+      .visual-orbit { width: 110%; }
+      .visual-label { right: 4px; }
+      .build-grid, .projects-grid, .about-grid { grid-template-columns: 1fr; }
+      .build-card { min-height: 190px; }
+      .project-card { min-height: 270px; }
+      .contact-card { grid-template-columns: 1fr; }
+      .github-profile { grid-template-columns: 64px minmax(0,1fr); }
+      .github-avatar { width: 64px; height: 64px; border-radius: 17px; }
+      .github-profile > .button { grid-column: 1 / -1; width: fit-content; }
+      .contact-actions { flex-direction: row; flex-wrap: wrap; }
+      footer { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 440px) {
+      .container { width: calc(100% - 30px); }
+      .stack-grid, .process-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+      .stack-group { min-height: 170px; padding: 16px; }
+      .step-card { min-height: 175px; padding: 17px; }
+      .build-card, .project-card, .about-card { padding: 22px; }
+      .github-repos, .github-activity { grid-template-columns: 1fr; }
+      .github-repos-head { align-items: flex-start; flex-direction: column; }
+      .terminal-body { padding: 15px; }
+      #motion-toggle { right: 10px; bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .reveal { opacity: 1; transform: none; }
+      .ambient { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="ambient" id="ambient" aria-hidden="true"></div>
+
+  <header class="site-header" id="header">
+    <div class="container nav-wrap">
+      <a class="brand" href="#home" aria-label="sreuou — Αρχική">
+        <span class="brand-mark">&lt;/&gt;</span><span>sreuou</span>
+      </a>
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Άνοιγμα μενού" aria-expanded="false" aria-controls="nav-links"><span></span></button>
+      <nav class="nav-links" id="nav-links" aria-label="Κύρια πλοήγηση">
+        <a href="#stack">Τεχνολογίες</a>
+        <a href="#work">Projects</a>
+        <a href="#github">GitHub</a>
+        <a href="#process">Διαδικασία</a>
+        <a href="#about">Σχετικά</a>
+        <a href="#contact">Επικοινωνία</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero" id="home" data-shape="0">
+        <div class="hero-content">
+          <span class="eyebrow">Software Developer · Security Research</span>
+          <h1>Software με <span class="gradient-text">έμφαση στην ασφάλεια.</span></h1>
+          <p class="hero-copy">Ασχολούμαι με software development και security-focused projects, με ενδιαφέρον σε web security, reverse engineering και low-level systems.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#work">Εξερεύνησε τα projects <span class="arrow">↗</span></a>
+            <a class="button" href="#contact">Επικοινωνία <span class="arrow">→</span></a>
+          </div>
+          <div class="availability">Build. Learn. Improve. Repeat.</div>
+        </div>
+
+        <div class="hero-visual" aria-label="Διακοσμητικό παράθυρο κώδικα">
+          <div class="visual-orbit" aria-hidden="true"></div>
+          <div class="code-window">
+            <div class="window-bar"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-name">~/sreuou/manifest.js</span></div>
+            <div class="code-body" aria-label="Δείγμα κώδικα">
+<span class="line-no">01</span><span class="comment">// turning ideas into reality</span>
+<span class="line-no">02</span><span class="keyword">const</span> developer = {
+<span class="line-no">03</span>  name: <span class="string">"sreuou"</span>,
+<span class="line-no">04</span>  mindset: <span class="string">"always learning"</span>,
+<span class="line-no">05</span>  interests: [
+<span class="line-no">06</span>    <span class="string">"secure systems"</span>,
+<span class="line-no">07</span>    <span class="string">"reverse engineering"</span>,
+<span class="line-no">08</span>    <span class="string">"web security"</span>
+<span class="line-no">09</span>  ],
+<span class="line-no">10</span>  <span class="function">build</span>(idea) {
+<span class="line-no">11</span>    return idea.<span class="function">plan</span>()
+<span class="line-no">12</span>      .<span class="function">create</span>()
+<span class="line-no">13</span>      .<span class="function">improve</span>();
+<span class="line-no">14</span>  }
+<span class="line-no">15</span>};</div>
+          </div>
+          <div class="visual-label">&lt; creative_mode: on /&gt;</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="ticker" aria-hidden="true"><div class="ticker-track" id="ticker-track"></div></div>
+
+    <div class="container">
+      <section id="stack" data-shape="1">
+        <div class="section-head reveal">
+          <p class="section-kicker">01 / Toolkit</p>
+          <h2>Εργαλεία για να <span class="gradient-text">χτίζω ιδέες.</span></h2>
+          <p class="section-desc">Η παρακάτω λίστα βασίζεται στις τεχνολογίες και τα πεδία ενδιαφέροντος που έχεις δηλώσει στο GitHub προφίλ σου.</p>
+        </div>
+        <div class="stack-grid">
+          <article class="stack-group reveal"><span class="stack-icon">{ }</span><h3>Programming</h3><div class="chips"><span class="chip">C#</span><span class="chip">C++</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">Node.js</span><span class="chip">.NET</span></div></article>
+          <article class="stack-group reveal"><span class="stack-icon">⌘</span><h3>Systems</h3><div class="chips"><span class="chip">Windows</span><span class="chip">Linux</span><span class="chip">Windows internals</span><span class="chip">Low-level systems</span></div></article>
+          <article class="stack-group reveal"><span class="stack-icon">⌁</span><h3>Security research</h3><div class="chips"><span class="chip">Web security</span><span class="chip">Reverse engineering</span><span class="chip">Malware analysis</span><span class="chip">Anti-abuse</span></div></article>
+          <article class="stack-group reveal"><span class="stack-icon">✳</span><h3>Secure infrastructure</h3><div class="chips"><span class="chip">JWT</span><span class="chip">HMAC</span><span class="chip">Anti-Replay</span><span class="chip">Git</span><span class="chip">GitHub</span></div></article>
+        </div>
+      </section>
+
+      <section id="capabilities" data-shape="2">
+        <div class="section-head reveal">
+          <p class="section-kicker">02 / Capabilities</p>
+          <h2>Από την ιδέα <span class="gradient-text">στην υλοποίηση.</span></h2>
+          <p class="section-desc">Πεδία που εμφανίζονται στα τρέχοντα projects και στην προσωπική σου περιγραφή.</p>
+        </div>
+        <div class="build-grid">
+          <article class="build-card reveal"><span class="card-symbol">&lt;/&gt;</span><h3>Software development</h3><p>Εφαρμογές και εργαλεία με Python, C#, C++ και JavaScript, με έμφαση στη σαφή αρχιτεκτονική και στην αξιοπιστία.</p></article>
+          <article class="build-card reveal"><span class="card-symbol">⌁</span><h3>Security research</h3><p>Μελέτη web security, reverse engineering και ανάλυσης λογισμικού μέσα από ελεγχόμενα περιβάλλοντα.</p></article>
+          <article class="build-card reveal"><span class="card-symbol">{ }</span><h3>Secure systems</h3><p>Πειραματισμός με ασφαλή webhooks, JWT, HMAC, προστασία από replay και anti-abuse μηχανισμούς.</p></article>
+        </div>
+      </section>
+
+      <section id="work" data-shape="3">
+        <div class="section-head reveal">
+          <p class="section-kicker">03 / Selected work</p>
+          <h2>Projects & <span class="gradient-text">experiments.</span></h2>
+          <p class="section-desc">Επιλεγμένα projects και πεδία εργασίας. Τα ερευνητικά experiments περιγράφονται σε υψηλό επίπεδο.</p>
+        </div>
+        <div class="projects-grid">
+          <article class="project-card featured reveal">
+            <div class="project-top"><span class="project-index">PROJECT / 001</span><a class="project-link" href="https://atlas-launcher.xyz" target="_blank" rel="noopener noreferrer" aria-label="Άνοιγμα του Atlas Launcher">↗</a></div>
+            <span class="project-status">Community project</span>
+            <h3>Atlas Launcher</h3>
+            <p>Ένα community project γύρω από το Minecraft, με launcher και ελληνικό και διεθνές κοινό. Συμμετοχή στην οργάνωση του project, στη διαχείριση ρόλων και στην εμπειρία της κοινότητας.</p>
+            <div class="chips"><span class="chip">Minecraft</span><span class="chip">Community</span><span class="chip">Discord</span><span class="chip">Project management</span></div>
+          </article>
+          <article class="project-card reveal">
+            <div class="project-top"><span class="project-index">PROJECT / 002</span><span class="project-link" aria-hidden="true">⌁</span></div>
+            <span class="project-status">Current focus</span>
+            <h3>Secure Webhook Infrastructure</h3>
+            <p>Ένα τρέχον πεδίο ανάπτυξης γύρω από webhooks με JWT, HMAC και μηχανισμούς anti-replay για πιο αξιόπιστη επικοινωνία μεταξύ υπηρεσιών.</p>
+            <div class="chips"><span class="chip">JWT</span><span class="chip">HMAC</span><span class="chip">Anti-Replay</span></div>
+          </article>
+          <article class="project-card reveal">
+            <div class="project-top"><span class="project-index">LAB / 001</span><span class="project-link" aria-hidden="true">⌘</span></div>
+            <span class="project-status">Research lab</span>
+            <h3>Systems & Reverse Engineering</h3>
+            <p>Μελέτη συμπεριφοράς λογισμικού και λειτουργικών συστημάτων, με έμφαση σε Windows, Linux και ανάλυση σε ελεγχόμενα εργαστηριακά περιβάλλοντα.</p>
+            <div class="chips"><span class="chip">C++</span><span class="chip">C#</span><span class="chip">Windows</span><span class="chip">Linux</span></div>
+          </article>
+          <article class="project-card reveal">
+            <div class="project-top"><span class="project-index">LAB / 002</span><span class="project-link" aria-hidden="true">✳</span></div>
+            <span class="project-status">Personal project</span>
+            <h3>Interactive Portfolio</h3>
+            <p>Ένα διαδραστικό portfolio με particle animation, responsive layout, προσβάσιμη πλοήγηση και ζωντανή σύνδεση με δημόσια δεδομένα GitHub.</p>
+            <div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Three.js</span><span class="chip">Vercel</span></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="github" data-shape="4">
+        <div class="section-head reveal">
+          <p class="section-kicker">04 / Live integration</p>
+          <h2>Connected to <span class="gradient-text">GitHub.</span></h2>
+          <p class="section-desc">Τα δημόσια στοιχεία του GitHub προφίλ φορτώνονται ζωντανά. Δεν εμφανίζονται ιδιωτικά repositories ή προσωπικά δεδομένα.</p>
+        </div>
+        <div class="github-panel reveal" id="github-panel">
+          <div class="github-profile">
+            <img class="github-avatar" id="github-avatar" src="https://github.com/sreuou.png" alt="GitHub avatar του sreuou" loading="lazy" width="84" height="84">
+            <div class="github-identity">
+              <div class="github-handle">@sreuou <span class="github-live"><i></i> Live profile</span></div>
+              <p id="github-bio">Σύνδεση με το δημόσιο GitHub προφίλ…</p>
+              <div class="github-stats" id="github-stats"><span>Φόρτωση στατιστικών…</span></div>
+            </div>
+            <a class="button" href="https://github.com/sreuou" target="_blank" rel="noopener noreferrer">Open GitHub ↗</a>
+          </div>
+          <div class="github-repos-head">
+            <h3>Recently updated public repositories</h3>
+            <div class="github-refresh-row">
+              <span id="github-repo-count">Loading…</span>
+              <button class="button github-refresh-btn" id="github-refresh" type="button">↻ Refresh</button>
+            </div>
+          </div>
+          <div class="github-repos" id="github-repos"><p class="github-loading">Φόρτωση δημόσιων repositories…</p></div>
+          <div class="github-activity-head"><h3>Recent public activity</h3><span>GitHub Events API</span></div>
+          <div class="github-activity" id="github-activity"><p class="github-loading">Φόρτωση πρόσφατης δραστηριότητας…</p></div>
+          <p class="github-note" id="github-note"><span class="github-api-status">API: connecting…</span> · Auto refresh ~30s · <span id="github-updated">—</span> · <a href="/api/docs" target="_blank" rel="noopener noreferrer">API docs</a></p>
+        </div>
+      </section>
+
+      <section id="process" data-shape="5">
+        <div class="section-head reveal">
+          <p class="section-kicker">05 / Workflow</p>
+          <h2>Πώς προσεγγίζω <span class="gradient-text">ένα project.</span></h2>
+          <p class="section-desc">Μια απλή διαδικασία που κρατάει την ιδέα ξεκάθαρη και την υλοποίηση οργανωμένη.</p>
+        </div>
+        <div class="process-grid">
+          <article class="step-card reveal"><h3>Κατανόηση</h3><p>Ορίζω τον στόχο, τις ανάγκες και το αποτέλεσμα που θέλουμε να πετύχουμε.</p></article>
+          <article class="step-card reveal"><h3>Σχεδιασμός</h3><p>Χωρίζω την ιδέα σε μικρά κομμάτια και οργανώνω τη δομή.</p></article>
+          <article class="step-card reveal"><h3>Υλοποίηση</h3><p>Γράφω κώδικα, δοκιμάζω και βελτιώνω σταδιακά.</p></article>
+          <article class="step-card reveal"><h3>Βελτίωση</h3><p>Ελέγχω τη συμπεριφορά, διορθώνω λεπτομέρειες και κάνω deploy όπου χρειάζεται.</p></article>
+        </div>
+      </section>
+
+      <section class="terminal-section" id="terminal" data-shape="6">
+        <div class="section-head reveal">
+          <p class="section-kicker">06 / Interactive</p>
+          <h2>Άνοιξε το <span class="gradient-text">terminal.</span></h2>
+          <p class="section-desc">Μια μικρή διαδραστική κονσόλα. Γράψε <code>help</code> ή χρησιμοποίησε μία από τις γρήγορες εντολές.</p>
+        </div>
+        <div class="terminal-window reveal">
+          <div class="window-bar"><i class="window-dot"></i><i class="window-dot"></i><i class="window-dot"></i><span class="window-name">sreuou@portfolio:~</span></div>
+          <div class="terminal-body">
+            <div class="terminal-output" id="terminal-output" role="log" aria-live="polite">Καλώς ήρθες στο sreuou terminal.&#10;Γράψε help για διαθέσιμες εντολές.</div>
+            <form class="terminal-form" id="terminal-form">
+              <label for="terminal-input">$</label>
+              <input id="terminal-input" name="command" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Εντολή terminal">
+            </form>
+            <div class="terminal-commands" id="terminal-commands" aria-label="Γρήγορες εντολές">
+              <button type="button">help</button><button type="button">about</button><button type="button">skills</button><button type="button">projects</button><button type="button">contact</button><button type="button">clear</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="about" data-shape="7">
+        <div class="section-head reveal">
+          <p class="section-kicker">07 / About</p>
+          <h2>Πίσω από το <span class="gradient-text">sreuou.</span></h2>
+        </div>
+        <div class="about-grid">
+          <article class="about-card reveal">
+            <p>Με ενδιαφέρει η ανάπτυξη λογισμικού και η κατανόηση του τρόπου με τον οποίο λειτουργούν τα συστήματα. Εστιάζω σε security-related projects, reverse engineering και τεχνικές χαμηλού επιπέδου.</p>
+            <p style="margin-top:16px">Προσεγγίζω τη μάθηση πρακτικά: μελέτη, πειραματισμός σε ελεγχόμενα περιβάλλοντα, δοκιμές και σταδιακή βελτίωση.</p>
+          </article>
+          <article class="about-card reveal">
+            <div class="about-points">
+              <div class="about-point">Με ενδιαφέρουν τα Windows internals και τα low-level συστήματα.</div>
+              <div class="about-point">Μελετώ web security και secure communication.</div>
+              <div class="about-point">Πειραματίζομαι με reverse engineering και ανάλυση λογισμικού σε ελεγχόμενα labs.</div>
+              <div class="about-point">Στόχος είναι να μετατρέπω τη θεωρία σε λειτουργικά, τεκμηριωμένα projects.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="contact" data-shape="0">
+        <div class="contact-card reveal">
+          <div>
+            <p class="section-kicker">08 / Contact</p>
+            <h2>Έχεις μια ιδέα; <span class="gradient-text">Ας τη συζητήσουμε.</span></h2>
+            <p>Για συνεργασίες, προτάσεις ή απλώς για να πούμε ένα γεια, μπορείς να επικοινωνήσεις μαζί μου από τα παρακάτω links.</p>
+            <p class="contact-placeholder" id="contact-placeholder">Πρόσθεσε το email και τα social links σου στο αντικείμενο PROFILE στο τέλος του αρχείου.</p>
+          </div>
+          <div class="contact-actions" id="contact-actions"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="container">
+    <span class="footer-brand">sreuou<span style="color:var(--cyan)">.</span></span>
+    <span>Designed & built with curiosity.</span>
+    <a href="#home">Back to top ↑</a>
+  </footer>
+
+  <button id="motion-toggle" type="button" aria-pressed="false" hidden>Παύση κίνησης</button>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      // Συμπλήρωσε εδώ τα προσωπικά links. Άφησε κενό ό,τι δεν θέλεις να εμφανίζεται.
+      const PROFILE = {
+        email: '',
+        github: 'https://github.com/sreuou',
+        discord: ''
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      const sections = [...document.querySelectorAll('main section[id]')];
+      const navLinks = [...document.querySelectorAll('.nav-links a')];
+      const motionButton = $('motion-toggle');
+      let paused = reduceMotion;
+      let animationFrame = 0;
+      let lastFrameTime = 0;
+
+      // Mobile navigation
+      const menuButton = $('menu-toggle');
+      const nav = $('nav-links');
+      const closeMenu = () => {
+        menuButton.setAttribute('aria-expanded', 'false');
+        menuButton.setAttribute('aria-label', 'Άνοιγμα μενού');
+        nav.classList.remove('open');
+      };
+      menuButton.addEventListener('click', () => {
+        const open = menuButton.getAttribute('aria-expanded') !== 'true';
+        menuButton.setAttribute('aria-expanded', String(open));
+        menuButton.setAttribute('aria-label', open ? 'Κλείσιμο μενού' : 'Άνοιγμα μενού');
+        nav.classList.toggle('open', open);
+      });
+      navLinks.forEach(link => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
+
+      // Progress bar and sticky header state
+      let scrollTicking = false;
+      const updateScrollUI = () => {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        $('progress').style.transform = `scaleX(${window.scrollY / maxScroll})`;
+        $('header').classList.toggle('scrolled', window.scrollY > 8);
+        scrollTicking = false;
+      };
+      window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+          window.requestAnimationFrame(updateScrollUI);
+          scrollTicking = true;
+        }
+      }, { passive: true });
+      updateScrollUI();
+
+      // Reveal sections and mark the active navigation item.
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
+
+        const sectionObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            navLinks.forEach(link => {
+              const active = link.getAttribute('href') === `#${entry.target.id}`;
+              link.classList.toggle('active', active);
+              if (active) link.setAttribute('aria-current', 'location');
+              else link.removeAttribute('aria-current');
+            });
+          });
+        }, { rootMargin: '-35% 0px -55% 0px' });
+        sections.forEach(section => sectionObserver.observe(section));
+      } else {
+        document.querySelectorAll('.reveal').forEach(element => element.classList.add('visible'));
+      }
+
+      // Ambient cursor glow on desktop only.
+      if (isFinePointer) {
+        let glowTicking = false;
+        window.addEventListener('pointermove', event => {
+          if (glowTicking) return;
+          glowTicking = true;
+          window.requestAnimationFrame(() => {
+            $('ambient').style.transform = `translate(${event.clientX}px, ${event.clientY}px)`;
+            glowTicking = false;
+          });
+        }, { passive: true });
+      }
+
+      // Moving ticker
+      const tickerItems = ['DESIGN', 'DEVELOP', 'CREATE', 'IMPROVE', 'REPEAT'];
+      $('ticker-track').innerHTML = [...tickerItems, ...tickerItems, ...tickerItems, ...tickerItems]
+        .map(item => `<span>${item}</span>`).join('');
+
+      // GitHub integration through our own Vercel backend API.
+      let githubBusy = false;
+      let githubHasData = false;
+      const githubRefreshButton = $('github-refresh');
+      const githubStatus = $('github-note');
+
+      const makeGitHubStat = (label, value) => {
+        const item = document.createElement('span');
+        item.className = 'github-stat';
+        item.textContent = `${label}: ${value ?? '—'}`;
+        return item;
+      };
+
+      const relativeDate = (value) => {
+        if (!value) return 'date unavailable';
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return 'date unavailable';
+        return new Intl.DateTimeFormat('el-GR', { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+      };
+
+      const renderGitHubActivity = (events) => {
+        const container = $('github-activity');
+        container.replaceChildren();
+        if (!Array.isArray(events) || !events.length) {
+          const empty = document.createElement('p');
+          empty.className = 'github-loading';
+          empty.textContent = 'Δεν υπάρχει πρόσφατη δημόσια δραστηριότητα.';
+          container.append(empty);
+          return;
+        }
+
+        events.slice(0, 6).forEach(event => {
+          const item = document.createElement('article');
+          item.className = 'github-activity-item';
+          const title = document.createElement('strong');
+          title.textContent = event.summary || event.type || 'GitHub activity';
+          const repo = document.createElement('a');
+          repo.href = event.repositoryUrl || PROFILE.github;
+          repo.target = '_blank';
+          repo.rel = 'noopener noreferrer';
+          repo.textContent = event.repository || 'sreuou';
+          const meta = document.createElement('small');
+          const branch = event.branch ? ` · ${event.branch}` : '';
+          meta.textContent = `${relativeDate(event.createdAt)}${branch}`;
+          item.append(title, repo, meta);
+          container.append(item);
+        });
+      };
+
+      const loadGitHub = async ({ force = false } = {}) => {
+        if (githubBusy) return;
+        githubBusy = true;
+        if (githubRefreshButton) githubRefreshButton.disabled = true;
+        try {
+          const endpoint = force ? '/api/github/overview?fresh=1' : '/api/github/overview';
+          const response = await fetch(endpoint, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            cache: 'no-store'
+          });
+          if (!response.ok) throw new Error(`Portfolio API returned ${response.status}`);
+          const snapshot = await response.json();
+          if (!snapshot.success || !snapshot.profile) throw new Error('Invalid API response');
+
+          const profile = snapshot.profile;
+          const avatar = $('github-avatar');
+          if (profile.avatarUrl) avatar.src = profile.avatarUrl;
+          if (profile.name || profile.login) avatar.alt = `Avatar του ${profile.name || profile.login} στο GitHub`;
+          $('github-bio').textContent = profile.bio || 'Software development · Security research · Systems';
+
+          const summary = snapshot.summary || {};
+          $('github-stats').replaceChildren(
+            makeGitHubStat('Public repos', profile.publicRepos),
+            makeGitHubStat('Followers', profile.followers),
+            makeGitHubStat('Stars', summary.totalStars),
+            makeGitHubStat('Forks', summary.totalForks)
+          );
+
+          const repositories = Array.isArray(snapshot.repositories) ? snapshot.repositories : [];
+          $('github-repo-count').textContent = `${summary.publicRepositories ?? repositories.length} public repos`;
+          const reposContainer = $('github-repos');
+          reposContainer.replaceChildren();
+          if (!repositories.length) {
+            const empty = document.createElement('p');
+            empty.className = 'github-loading';
+            empty.textContent = 'Δεν βρέθηκαν δημόσια repositories για προβολή.';
+            reposContainer.append(empty);
+          }
+
+          repositories.slice(0, 6).forEach(repo => {
+            const link = document.createElement('a');
+            link.className = 'github-repo';
+            link.href = repo.url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            const title = document.createElement('strong');
+            title.textContent = repo.name || 'Repository';
+            const description = document.createElement('p');
+            description.textContent = repo.description || 'Δεν υπάρχει δημόσια περιγραφή για αυτό το repository.';
+            const meta = document.createElement('small');
+            meta.textContent = `${repo.language || 'Various'} · ★ ${repo.stars || 0} · Updated ${relativeDate(repo.pushedAt || repo.updatedAt)}`;
+            link.append(title, description, meta);
+            reposContainer.append(link);
+          });
+
+          renderGitHubActivity(snapshot.activity);
+          const checkedAt = new Date(snapshot.updatedAt || Date.now());
+          $('github-updated').textContent = `Last sync ${checkedAt.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+          const statusLabel = githubStatus.querySelector('.github-api-status');
+          if (statusLabel) statusLabel.textContent = `API online · ${snapshot.rateLimit?.authenticated ? 'authenticated' : 'public'}`;
+          githubHasData = true;
+        } catch (error) {
+          console.warn('GitHub backend unavailable:', error);
+          const statusLabel = githubStatus.querySelector('.github-api-status');
+          if (statusLabel) statusLabel.textContent = githubHasData ? 'API reconnecting · showing last data' : 'API temporarily unavailable';
+          if (!githubHasData) {
+            $('github-bio').textContent = 'Δεν ήταν δυνατή η φόρτωση των live στοιχείων αυτή τη στιγμή.';
+            $('github-repo-count').textContent = 'Unavailable';
+            const fallback = document.createElement('a');
+            fallback.className = 'github-repo';
+            fallback.href = PROFILE.github;
+            fallback.target = '_blank';
+            fallback.rel = 'noopener noreferrer';
+            const title = document.createElement('strong');
+            title.textContent = 'Open GitHub profile';
+            const description = document.createElement('p');
+            description.textContent = 'Τα live στοιχεία δεν είναι διαθέσιμα τώρα. Μπορείς να δεις το δημόσιο προφίλ απευθείας στο GitHub.';
+            fallback.append(title, description);
+            $('github-repos').replaceChildren(fallback);
+          }
+        } finally {
+          githubBusy = false;
+          if (githubRefreshButton) githubRefreshButton.disabled = false;
+        }
+      };
+
+      if (githubRefreshButton) githubRefreshButton.addEventListener('click', () => loadGitHub({ force: true }));
+      loadGitHub();
+      window.setInterval(() => {
+        if (document.visibilityState === 'visible') loadGitHub();
+      }, 30000);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') loadGitHub();
+      });
+
+      // Interactive terminal
+      const techList = ['C#', 'C++', 'Python', 'JavaScript', 'Node.js', '.NET', 'Windows', 'Linux', 'Web Security', 'Reverse Engineering', 'JWT', 'HMAC', 'Anti-Replay', 'Git', 'GitHub'];
+      const commands = {
+        help: 'Διαθέσιμες εντολές: about, skills, projects, contact, clear',
+        about: 'sreuou — software development με έμφαση σε security research και systems.',
+        skills: techList.join(' · '),
+        projects: 'Atlas Launcher · Secure Webhook Infrastructure · Systems & Reverse Engineering · Interactive Portfolio',
+        contact: 'GitHub: https://github.com/sreuou'
+      };
+      const output = $('terminal-output');
+      const runCommand = (raw) => {
+        const value = raw.trim().toLowerCase();
+        if (!value) return;
+        if (value === 'clear') { output.textContent = ''; return; }
+        const response = Object.prototype.hasOwnProperty.call(commands, value) ? commands[value] : `Δεν αναγνωρίζω την εντολή "${value}". Γράψε help.`;
+        const line = document.createElement('div');
+        line.className = 'command-line';
+        line.textContent = `$ ${value}`;
+        const result = document.createElement('div');
+        result.textContent = response;
+        output.append(line, result);
+        output.scrollTop = output.scrollHeight;
+      };
+      $('terminal-form').addEventListener('submit', event => {
+        event.preventDefault();
+        const input = $('terminal-input');
+        runCommand(input.value);
+        input.value = '';
+      });
+      $('terminal-commands').addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (button) runCommand(button.textContent);
+      });
+
+      // Render only the contact methods that have actually been configured.
+      const contactActions = $('contact-actions');
+      const contactItems = [];
+      if (PROFILE.email.trim()) contactItems.push({ label: 'Email', href: `mailto:${PROFILE.email.trim()}`, primary: true });
+      if (PROFILE.github.trim()) contactItems.push({ label: 'GitHub', href: PROFILE.github.trim() });
+      if (PROFILE.discord.trim()) contactItems.push({ label: 'Discord', href: PROFILE.discord.trim() });
+      contactItems.forEach(item => {
+        const link = document.createElement('a');
+        link.className = `button${item.primary ? ' primary' : ''}`;
+        link.href = item.href;
+        link.textContent = item.label;
+        if (!item.href.startsWith('mailto:')) { link.target = '_blank'; link.rel = 'noopener noreferrer'; }
+        contactActions.append(link);
+      });
+      if (contactItems.length) $('contact-placeholder').hidden = true;
+
+      // Three.js particle sculpture. The page remains functional if WebGL/CDN is unavailable.
+      const canvas = $('scene');
+      if (window.THREE && canvas.getContext('webgl')) {
+        try {
+          const THREE = window.THREE;
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.6));
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(48, 1, .1, 100);
+          camera.position.z = 13;
+          const count = window.innerWidth < 700 ? 2200 : 3600;
+          const tau = Math.PI * 2;
+          const random = () => Math.random() - .5;
+          const makeShape = (factory) => {
+            const array = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) array.set(factory(i / count, i), i * 3);
+            return array;
+          };
+          const sphere = makeShape((u, i) => {
+            const y = 1 - 2 * u, r = Math.sqrt(1 - y * y), angle = i * 2.39996;
+            return [Math.cos(angle) * r * 3.1, y * 3.1, Math.sin(angle) * r * 3.1];
+          });
+          const cube = makeShape((u, i) => {
+            const point = [random() * 4.8, random() * 4.8, random() * 4.8];
+            point[i % 3] = i % 2 ? 2.4 : -2.4;
+            return point;
+          });
+          const knot = makeShape(u => {            const angle = u * tau, radius = 1.9 + Math.cos(3 * angle);
+            return [radius * Math.cos(2 * angle) * 1.15, radius * Math.sin(2 * angle) * 1.15, Math.sin(3 * angle) * 1.4];
+          });
+          const helix = makeShape((u, i) => {
+            const angle = u * tau * 3 + (i % 2) * Math.PI;
+            return [Math.cos(angle) * 1.8, (u - .5) * 7, Math.sin(angle) * 1.8];
+          });
+          const wave = makeShape((u, i) => {
+            const x = ((i % 80) / 79 - .5) * 8;
+            const z = (Math.floor(i / 80) / Math.ceil(count / 80) - .5) * 5;
+            return [x, Math.sin(x * 1.25) * Math.cos(z * 1.3), z];
+          });
+          const shapes = [sphere, cube, knot, helix, wave, sphere, knot, helix];
+          const positions = new Float32Array(count * 3);
+          const colors = new Float32Array(count * 3);
+          const blue = new THREE.Color('#8297ff');
+          const cyan = new THREE.Color('#62efd3');
+          for (let i = 0; i < count; i++) {
+            positions.set([random() * 30, random() * 24, random() * 20], i * 3);
+            const color = blue.clone().lerp(cyan, i / count);
+            colors.set([color.r, color.g, color.b], i * 3);
+          }
+          const geometry = new THREE.BufferGeometry();
+          geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+          const material = new THREE.PointsMaterial({ size: .045, vertexColors: true, transparent: true, opacity: .62, blending: THREE.AdditiveBlending, depthWrite: false });
+          const particles = new THREE.Points(geometry, material);
+          scene.add(particles);
+
+          const sectionShape = new Map(sections.map(section => [section.id, Number(section.dataset.shape || 0)]));
+          let activeShape = 0;
+          let elapsed = 0;
+          let width = 0, height = 0;
+          let targetX = 0;
+          const resize = () => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            renderer.setSize(width, height, false);
+            camera.aspect = width / Math.max(1, height);
+            camera.updateProjectionMatrix();
+          };
+          resize();
+          window.addEventListener('resize', resize, { passive: true });
+          if ('IntersectionObserver' in window) {
+            const shapeObserver = new IntersectionObserver(entries => {
+              entries.forEach(entry => {
+                if (entry.isIntersecting) activeShape = sectionShape.get(entry.target.id) ?? 0;
+              });
+              if (paused) renderOnce();
+            }, { rootMargin: '-35% 0px -55% 0px' });
+            sections.forEach(section => shapeObserver.observe(section));
+          }
+          const renderOnce = () => {
+            const target = shapes[activeShape] || sphere;
+            for (let i = 0; i < positions.length; i++) positions[i] += (target[i] - positions[i]) * (reduceMotion ? 1 : .065);
+            geometry.attributes.position.needsUpdate = true;
+            particles.position.x += (targetX - particles.position.x) * .045;
+            particles.rotation.y = elapsed * .12;
+            particles.rotation.x = .18 + Math.sin(elapsed * .17) * .12;
+            material.opacity = window.innerWidth < 700 ? .3 : .58;
+            renderer.render(scene, camera);
+          };
+          const animate = (time) => {
+            if (paused || document.hidden) { animationFrame = 0; return; }
+            if (time - lastFrameTime > 28) {
+              elapsed += .016;
+              renderOnce();
+              lastFrameTime = time;
+            }
+            animationFrame = window.requestAnimationFrame(animate);
+          };
+          const startAnimation = () => {
+            if (reduceMotion || paused || document.hidden || animationFrame) { renderOnce(); return; }
+            animationFrame = window.requestAnimationFrame(animate);
+          };
+          const stopAnimation = () => {
+            if (animationFrame) window.cancelAnimationFrame(animationFrame);
+            animationFrame = 0;
+          };
+          document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopAnimation();
+            else startAnimation();
+          });
+          if (isFinePointer) {
+            window.addEventListener('pointermove', event => {
+              targetX = (event.clientX / Math.max(1, window.innerWidth) - .5) * 1.3;
+            }, { passive: true });
+          }
+          startAnimation();
+          if (!reduceMotion) {
+            motionButton.hidden = false;
+            motionButton.addEventListener('click', () => {
+              paused = !paused;
+              motionButton.setAttribute('aria-pressed', String(paused));
+              motionButton.textContent = paused ? 'Συνέχιση κίνησης' : 'Παύση κίνησης';
+              if (paused) { stopAnimation(); renderOnce(); }
+              else startAnimation();
+            });
+          }
+        } catch (error) {
+          canvas.style.display = 'none';
+          console.warn('3D background unavailable:', error);
+        }
+      }
+
+      // Small hover tilt is limited to desktop pointers.
+      if (isFinePointer && !reduceMotion) {
+        document.querySelectorAll('.project-card, .build-card').forEach(card => {
+          card.addEventListener('pointermove', event => {
+            const rect = card.getBoundingClientRect();
+            const x = (event.clientX - rect.left) / rect.width - .5;
+            const y = (event.clientY - rect.top) / rect.height - .5;
+            card.style.transform = `perspective(900px) rotateY(${x * 2.5}deg) rotateX(${-y * 2.5}deg) translateY(-3px)`;
+          });
+          card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+        });
+      }
+
+      // Footer year is kept current automatically.
+      const year = new Date().getFullYear();
+      const footer = document.querySelector('footer span:nth-child(2)');
+      if (footer) footer.textContent = `© ${year} sreuou · Designed & built with curiosity.`;
+    }, { once: true });
+  </script>
+</body>
+</html>

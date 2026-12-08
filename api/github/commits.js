@@ -11,7 +11,7 @@ module.exports = async function handler(req, res) {
     return res.status(400).json({ error: 'Pass a valid repository name using ?repo=REPOSITORY.' });
   }
 
-  setCacheHeaders(res, 20);
+  setCacheHeaders(res, process.env.GITHUB_TOKEN ? 10 : 60);
   try {
     const result = await githubFetch('/repos/' + encodeURIComponent(GITHUB_OWNER) + '/' + encodeURIComponent(repo) + '/commits?per_page=5');
     const commits = (Array.isArray(result.data) ? result.data : []).map(function (item) {

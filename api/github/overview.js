@@ -5,7 +5,13 @@ const { loadOverview, setJsonHeaders, setCacheHeaders, methodNotAllowed } = requ
 module.exports = async function handler(req, res) {
   setJsonHeaders(res);
   if (req.method !== 'GET') return methodNotAllowed(res);
-  setCacheHeaders(res, req.query && req.query.fresh === '1' ? 0 : 20);
+
+  // The unauthenticated GitHub REST API is rate-limited.
+  // Optional server-side GITHUB_TOKEN enables a much shorter cache window.
+  const cacheSeconds = req.query && req.query.fresh === '1'
+    ? 0
+    : (process.env.GITHUB_TOKEN ? 10 : 180);
+  setCacheHeaders(res, cacheSeconds);
 
   try {
     const data = await loadOverview();

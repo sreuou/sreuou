@@ -6,6 +6,7 @@
   "engines": { "node": ">=20" },
   "scripts": {
     "dev": "vercel dev",
+    "test": "node tests/api-smoke.cjs",
     "deploy:preview": "vercel",
     "deploy:production": "vercel --prod"
   }

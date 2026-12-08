@@ -5,7 +5,7 @@ const { GITHUB_OWNER, githubFetch, setJsonHeaders, setCacheHeaders, methodNotAll
 module.exports = async function handler(req, res) {
   setJsonHeaders(res);
   if (req.method !== 'GET') return methodNotAllowed(res);
-  setCacheHeaders(res, 60);
+  setCacheHeaders(res, process.env.GITHUB_TOKEN ? 30 : 300);
 
   try {
     const result = await githubFetch('/users/' + encodeURIComponent(GITHUB_OWNER));

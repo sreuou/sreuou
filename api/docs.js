@@ -26,8 +26,8 @@ module.exports = async function handler(req, res) {
     liveUpdates: {
       method: 'Browser polling through Vercel Functions and GitHub REST API',
       browserRefreshSeconds: 30,
-      sharedCacheSeconds: 20,
-      note: 'Public profile, repository metadata and public activity appear after the cache interval and the next browser refresh. Code pushes to the connected production branch trigger a Vercel deployment through Git integration.'
+      sharedCacheSeconds: process.env.GITHUB_TOKEN ? 10 : 180,
+      note: 'With GITHUB_TOKEN configured server-side, data uses a short cache window. Without a token, the longer cache protects GitHub's unauthenticated rate limit. Public profile, repository metadata and public activity appear after the cache interval and the next browser refresh. Code pushes to the connected production branch trigger a Vercel deployment through Git integration.'
     }
   });
 };

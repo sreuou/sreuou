@@ -52,7 +52,7 @@ function mockResponse(){
 }
 
 async function main(){
-  const overviewHandler=require('../api/github/overview');
+  const overviewHandler=require('../routes/github/overview');
   const overviewRes=mockResponse();
   await overviewHandler({method:'GET',query:{}},overviewRes);
   assert.equal(overviewRes.statusCode,200);
@@ -65,7 +65,7 @@ async function main(){
   assert.equal(overviewRes.body.refreshAfterSeconds,180);
   assert.match(overviewRes.headers['Cache-Control'],/s-maxage=180/);
 
-  const commitsHandler=require('../api/github/commits');
+  const commitsHandler=require('../routes/github/commits');
   const commitsRes=mockResponse();
   await commitsHandler({method:'GET',query:{repo:'portfolio'}},commitsRes);
   assert.equal(commitsRes.statusCode,200);
@@ -76,13 +76,13 @@ async function main(){
   await commitsHandler({method:'GET',query:{repo:'../secrets'}},invalidRes);
   assert.equal(invalidRes.statusCode,400);
 
-  const healthHandler=require('../api/health');
+  const healthHandler=require('../routes/health');
   const healthRes=mockResponse();
   await healthHandler({method:'GET'},healthRes);
   assert.equal(healthRes.statusCode,200);
   assert.equal(healthRes.body.status,'ok');
 
-  const docsHandler=require('../api/docs');
+  const docsHandler=require('../routes/docs');
   const docsRes=mockResponse();
   await docsHandler({method:'GET'},docsRes);
   assert.equal(docsRes.statusCode,200);
@@ -128,14 +128,23 @@ async function main(){
   assert.equal(verifySession(sessionReq),true);
   assert.equal(verifySession({headers:{cookie:COOKIE_NAME+'=broken'}}),false);
 
-  const v1Docs=require('../api/v1/docs');
+  const v1Docs=require('../routes/v1/docs');
   const v1Res=mockResponse();
   await v1Docs({method:'GET',headers:{}},v1Res);
   assert.equal(v1Res.statusCode,200);
   assert.equal(v1Res.body.version,'1.0.0');
   assert.ok(v1Res.body.endpoints.some((item)=>item.path==='/api/v1/live'));
 
-  const adminSession=require('../api/admin/session');
+  const router=require('../api/[...path]');
+  const routerDocsRes=mockResponse();
+  await router({method:'GET',url:'/api/v1/docs',headers:{},query:{}},routerDocsRes);
+  assert.equal(routerDocsRes.statusCode,200);
+  assert.equal(routerDocsRes.body.version,'1.0.0');
+  const notFoundRes=mockResponse();
+  await router({method:'GET',url:'/api/not-a-route',headers:{},query:{}},notFoundRes);
+  assert.equal(notFoundRes.statusCode,404);
+
+  const adminSession=require('../routes/admin/session');
   const adminSessionRes=mockResponse();
   await adminSession({method:'GET',headers:{}},adminSessionRes);
   assert.equal(adminSessionRes.statusCode,200);

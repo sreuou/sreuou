@@ -5,7 +5,7 @@ const { GITHUB_OWNER, githubFetch, normalizeEvent, setJsonHeaders, setCacheHeade
 module.exports = async function handler(req, res) {
   setJsonHeaders(res);
   if (req.method !== 'GET') return methodNotAllowed(res);
-  setCacheHeaders(res, 30);
+  setCacheHeaders(res, process.env.GITHUB_TOKEN ? 10 : 180);
 
   try {
     const result = await githubFetch('/users/' + encodeURIComponent(GITHUB_OWNER) + '/events/public?per_page=30');
